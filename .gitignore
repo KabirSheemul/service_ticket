@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+**/node_modules
 /.pnp
 .pnp.*
 .yarn/*
@@ -15,7 +16,11 @@
 
 # next.js
 /.next/
+**/.next/
 /out/
+
+# backend / tooling
+**/dist
 
 # production
 /build
@@ -46,3 +51,7 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# local workflow (not part of ST-001 owned product commit)
+.cursor/
+Docs/
