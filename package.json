@@ -1,0 +1,10 @@
+{
+  "name": "serviceticket",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:up": "docker compose up -d"
+  }
+}
