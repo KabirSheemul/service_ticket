@@ -6,3 +6,613 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum UserRole {
+  OWNER
+  MANAGER
+  FRONT_DESK
+  TECHNICIAN
+}
+
+enum CustomerType {
+  WALK_IN
+  VENDOR
+  CORPORATE
+}
+
+enum TicketType {
+  SERVICE_HARDWARE
+  SERVICE_SOFTWARE
+  SALE_SOFTWARE
+  SALE_PRODUCT
+  MIXED
+}
+
+enum TicketStatus {
+  DRAFT
+  RECEIVED
+  DIAGNOSING
+  WAITING_APPROVAL
+  WAITING_PARTS
+  IN_PROGRESS
+  QC
+  READY
+  DELIVERED
+  CANCELLED
+  UNCLAIMED
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  RUSH
+}
+
+enum PaymentMethod {
+  CASH
+  BKASH
+  NAGAD
+  ROCKET
+  BANK
+  ADJUSTMENT
+}
+
+enum PaymentEntryType {
+  PAYMENT
+  REFUND
+}
+
+enum TicketPaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum TicketItemType {
+  LABOR
+  PART
+  SOFTWARE_SERVICE
+  PRODUCT
+  OTHER
+}
+
+enum ProductCategory {
+  SPARE_PART
+  ACCESSORY
+  SOFTWARE_CREDIT
+  TOOL
+  OTHER
+}
+
+enum StockMovementType {
+  PURCHASE_IN
+  SALE_OUT
+  ISSUE_TO_TICKET
+  RETURN_FROM_TICKET
+  ADJUSTMENT
+}
+
+enum SoftwareSubtype {
+  BOOT
+  FLASH
+  FRP
+  NETWORK_UNLOCK
+  COUNTRY_UNLOCK
+  OTHER
+}
+
+enum ExpenseCategory {
+  PARTS_PURCHASE
+  RENT
+  UTILITIES
+  SALARY
+  TRANSPORT
+  MISC
+}
+
+model Shop {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  phone        String?
+  altPhone     String?  @map("alt_phone")
+  address      String?
+  logoUrl      String?  @map("logo_url")
+  slipFooterEn String?  @map("slip_footer_en")
+  slipFooterBn String?  @map("slip_footer_bn")
+  timezone     String   @default("Asia/Dhaka")
+  currency     String   @default("BDT")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  settings             ShopSettings?
+  users                User[]
+  brands               Brand[]
+  deviceModels         DeviceModel[]
+  customers            Customer[]
+  products             Product[]
+  suppliers            Supplier[]
+  stockMovements       StockMovement[]
+  tickets              Ticket[]
+  ticketDailyCounters  TicketDailyCounter[]
+  ticketItems          TicketItem[]
+  payments             Payment[]
+  expenses             Expense[]
+  cashbookDays         CashbookDay[]
+  auditEvents          AuditEvent[]
+  tagDefinitions       TagDefinition[]
+  statusLabels         StatusLabel[]
+
+  @@map("shops")
+}
+
+model ShopSettings {
+  shopId                  String   @id @map("shop_id") @db.Uuid
+  allowCreditDelivery     Boolean  @default(true) @map("allow_credit_delivery")
+  allowWalkinWithoutPhone Boolean  @default(true) @map("allow_walkin_without_phone")
+  stockDeductOn           String   @default("ON_ADD") @map("stock_deduct_on")
+  technicianCanCollectPay Boolean  @default(true) @map("technician_can_collect_pay")
+  imeiRequiredMode        String   @default("WARN") @map("imei_required_mode")
+  defaultPromiseHours     Int      @default(24) @map("default_promise_hours")
+  unclaimedAfterDays      Int      @default(30) @map("unclaimed_after_days")
+  messageTemplates        Json     @default("{}") @map("message_templates")
+  updatedAt               DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  shop Shop @relation(fields: [shopId], references: [id])
+
+  @@map("shop_settings")
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  shopId       String    @map("shop_id") @db.Uuid
+  fullName     String    @map("full_name")
+  phone        String?
+  email        String?
+  username     String
+  passwordHash String    @map("password_hash")
+  role         UserRole
+  isActive     Boolean   @default(true) @map("is_active")
+  createdById  String?   @map("created_by_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  shop         Shop  @relation(fields: [shopId], references: [id])
+  createdBy    User? @relation("UserCreator", fields: [createdById], references: [id])
+  createdUsers User[] @relation("UserCreator")
+
+  sessions         Session[]
+  customersCreated Customer[]             @relation("CustomerCreator")
+  stockMovements   StockMovement[]        @relation("StockMovementCreator")
+  ticketsAssigned  Ticket[]               @relation("TicketAssignee")
+  ticketsCreated   Ticket[]               @relation("TicketCreator")
+  itemsCreated     TicketItem[]           @relation("TicketItemCreator")
+  paymentsReceived Payment[]              @relation("PaymentReceiver")
+  paymentsVoided   Payment[]              @relation("PaymentVoider")
+  attachments      TicketAttachment[]     @relation("AttachmentUploader")
+  comments         TicketComment[]        @relation("CommentAuthor")
+  statusChanges    TicketStatusHistory[]  @relation("StatusChanger")
+  expenses         Expense[]              @relation("ExpenseCreator")
+  cashbookDays     CashbookDay[]          @relation("CashbookCloser")
+  auditEvents      AuditEvent[]           @relation("AuditActor")
+
+  @@unique([shopId, username])
+  @@map("users")
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  userAgent String?   @map("user_agent")
+  ip        String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Brand {
+  id       String  @id @default(uuid()) @db.Uuid
+  shopId   String  @map("shop_id") @db.Uuid
+  name     String
+  isActive Boolean @default(true) @map("is_active")
+
+  shop   Shop          @relation(fields: [shopId], references: [id])
+  models DeviceModel[]
+  tickets Ticket[]
+
+  @@unique([shopId, name])
+  @@map("brands")
+}
+
+model DeviceModel {
+  id       String  @id @default(uuid()) @db.Uuid
+  shopId   String  @map("shop_id") @db.Uuid
+  brandId  String  @map("brand_id") @db.Uuid
+  name     String
+  isActive Boolean @default(true) @map("is_active")
+
+  shop    Shop     @relation(fields: [shopId], references: [id])
+  brand   Brand    @relation(fields: [brandId], references: [id])
+  tickets Ticket[]
+
+  @@unique([shopId, brandId, name])
+  @@map("device_models")
+}
+
+model Customer {
+  id            String       @id @default(uuid()) @db.Uuid
+  shopId        String       @map("shop_id") @db.Uuid
+  name          String
+  phonePrimary  String?      @map("phone_primary")
+  phoneAlt      String?      @map("phone_alt")
+  customerType  CustomerType @default(WALK_IN) @map("customer_type")
+  address       String?
+  notes         String?
+  dueBalance    Decimal      @default(0) @map("due_balance") @db.Decimal(12, 2)
+  createdById   String?      @map("created_by_id") @db.Uuid
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt     DateTime?    @map("deleted_at") @db.Timestamptz(6)
+
+  shop      Shop    @relation(fields: [shopId], references: [id])
+  createdBy User?   @relation("CustomerCreator", fields: [createdById], references: [id])
+  tickets   Ticket[]
+  payments  Payment[]
+
+  @@index([shopId, phonePrimary], map: "customers_shop_phone_idx")
+  @@index([shopId, name], map: "customers_shop_name_idx")
+  @@map("customers")
+}
+
+model Product {
+  id                String          @id @default(uuid()) @db.Uuid
+  shopId            String          @map("shop_id") @db.Uuid
+  sku               String
+  name              String
+  category          ProductCategory
+  sellPrice         Decimal         @default(0) @map("sell_price") @db.Decimal(12, 2)
+  costPrice         Decimal         @default(0) @map("cost_price") @db.Decimal(12, 2)
+  stockQty          Decimal         @default(0) @map("stock_qty") @db.Decimal(12, 2)
+  lowStockThreshold Decimal         @default(0) @map("low_stock_threshold") @db.Decimal(12, 2)
+  warrantyDays      Int             @default(0) @map("warranty_days")
+  isActive          Boolean         @default(true) @map("is_active")
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt         DateTime?       @map("deleted_at") @db.Timestamptz(6)
+
+  shop            Shop            @relation(fields: [shopId], references: [id])
+  stockMovements  StockMovement[]
+  ticketItems     TicketItem[]
+
+  @@unique([shopId, sku])
+  @@map("products")
+}
+
+model Supplier {
+  id        String   @id @default(uuid()) @db.Uuid
+  shopId    String   @map("shop_id") @db.Uuid
+  name      String
+  phone     String?
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  shop           Shop            @relation(fields: [shopId], references: [id])
+  stockMovements StockMovement[]
+
+  @@map("suppliers")
+}
+
+model StockMovement {
+  id           String            @id @default(uuid()) @db.Uuid
+  shopId       String            @map("shop_id") @db.Uuid
+  productId    String            @map("product_id") @db.Uuid
+  movementType StockMovementType @map("movement_type")
+  qty          Decimal           @db.Decimal(12, 2)
+  unitCost     Decimal?          @map("unit_cost") @db.Decimal(12, 2)
+  ticketId     String?           @map("ticket_id") @db.Uuid
+  supplierId   String?           @map("supplier_id") @db.Uuid
+  note         String?
+  createdById  String?           @map("created_by_id") @db.Uuid
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  shop      Shop      @relation(fields: [shopId], references: [id])
+  product   Product   @relation(fields: [productId], references: [id])
+  ticket    Ticket?   @relation(fields: [ticketId], references: [id])
+  supplier  Supplier? @relation(fields: [supplierId], references: [id])
+  createdBy User?     @relation("StockMovementCreator", fields: [createdById], references: [id])
+
+  @@index([productId, createdAt(sort: Desc)], map: "stock_movements_product_idx")
+  @@map("stock_movements")
+}
+
+model Ticket {
+  id                   String              @id @default(uuid()) @db.Uuid
+  shopId               String              @map("shop_id") @db.Uuid
+  ticketNo             String              @map("ticket_no")
+  claimCode            String              @map("claim_code")
+  ticketType           TicketType          @map("ticket_type")
+  status               TicketStatus        @default(RECEIVED)
+  priority             TicketPriority      @default(NORMAL)
+  customerId           String              @map("customer_id") @db.Uuid
+  brandId              String?             @map("brand_id") @db.Uuid
+  modelId              String?             @map("model_id") @db.Uuid
+  brandName            String?             @map("brand_name")
+  modelName            String?             @map("model_name")
+  imei1                String?
+  imei2                String?
+  serialNo             String?             @map("serial_no")
+  title                String
+  description          String?
+  diagnosis            String?
+  accessoriesJson      Json                @default("{}") @map("accessories_json")
+  conditionNotes       String?             @map("condition_notes")
+  devicePasscodeEnc    String?             @map("device_passcode_enc")
+  softwareSubtype      SoftwareSubtype?    @map("software_subtype")
+  softwareOutcome      String?             @map("software_outcome")
+  estimateAmount       Decimal             @default(0) @map("estimate_amount") @db.Decimal(12, 2)
+  discountAmount       Decimal             @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  subtotal             Decimal             @default(0) @db.Decimal(12, 2)
+  netPayable           Decimal             @default(0) @map("net_payable") @db.Decimal(12, 2)
+  paidTotal            Decimal             @default(0) @map("paid_total") @db.Decimal(12, 2)
+  dueTotal             Decimal             @default(0) @map("due_total") @db.Decimal(12, 2)
+  paymentStatus        TicketPaymentStatus @default(UNPAID) @map("payment_status")
+  estimateDecision     String?             @map("estimate_decision")
+  estimateDecisionNote String?             @map("estimate_decision_note")
+  estimateDecidedAt    DateTime?           @map("estimate_decided_at") @db.Timestamptz(6)
+  softwareLegalAck     Boolean             @default(false) @map("software_legal_ack")
+  softwareTool         String?             @map("software_tool")
+  softwareVersionNotes String?             @map("software_version_notes")
+  visitId              String?             @map("visit_id") @db.Uuid
+  discountReason       String?             @map("discount_reason")
+  deliveryFrozen       Boolean             @default(false) @map("delivery_frozen")
+  riskFlag             String?             @map("risk_flag")
+  receivedAt           DateTime            @default(now()) @map("received_at") @db.Timestamptz(6)
+  promisedAt           DateTime?           @map("promised_at") @db.Timestamptz(6)
+  readyAt              DateTime?           @map("ready_at") @db.Timestamptz(6)
+  deliveredAt          DateTime?           @map("delivered_at") @db.Timestamptz(6)
+  cancelledAt          DateTime?           @map("cancelled_at") @db.Timestamptz(6)
+  cancelReason         String?             @map("cancel_reason")
+  assignedToId         String?             @map("assigned_to_id") @db.Uuid
+  createdById          String              @map("created_by_id") @db.Uuid
+  warrantyOfTicketId   String?             @map("warranty_of_ticket_id") @db.Uuid
+  version              Int                 @default(1)
+  createdAt            DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt            DateTime?           @map("deleted_at") @db.Timestamptz(6)
+
+  shop         Shop         @relation(fields: [shopId], references: [id])
+  customer     Customer     @relation(fields: [customerId], references: [id])
+  brand        Brand?       @relation(fields: [brandId], references: [id])
+  model        DeviceModel? @relation(fields: [modelId], references: [id])
+  assignedTo   User?        @relation("TicketAssignee", fields: [assignedToId], references: [id])
+  createdBy    User         @relation("TicketCreator", fields: [createdById], references: [id])
+  warrantyOf   Ticket?      @relation("TicketWarranty", fields: [warrantyOfTicketId], references: [id])
+  warrantyJobs Ticket[]     @relation("TicketWarranty")
+
+  tags            TicketTag[]
+  items           TicketItem[]
+  payments        Payment[]
+  attachments     TicketAttachment[]
+  comments        TicketComment[]
+  statusHistory   TicketStatusHistory[]
+  stockMovements  StockMovement[]
+
+  @@unique([shopId, ticketNo])
+  @@index([shopId, status], map: "tickets_shop_status_idx")
+  @@index([shopId, customerId], map: "tickets_shop_customer_idx")
+  @@index([shopId, imei1], map: "tickets_shop_imei1_idx")
+  @@index([shopId, assignedToId], map: "tickets_shop_assigned_idx")
+  @@index([shopId, receivedAt(sort: Desc)], map: "tickets_shop_received_idx")
+  @@map("tickets")
+}
+
+model TicketDailyCounter {
+  shopId  String   @map("shop_id") @db.Uuid
+  day     DateTime @db.Date
+  lastSeq Int      @default(0) @map("last_seq")
+
+  shop Shop @relation(fields: [shopId], references: [id])
+
+  @@id([shopId, day])
+  @@map("ticket_daily_counters")
+}
+
+model TicketTag {
+  ticketId String @map("ticket_id") @db.Uuid
+  tag      String
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@id([ticketId, tag])
+  @@map("ticket_tags")
+}
+
+model TicketItem {
+  id           String         @id @default(uuid()) @db.Uuid
+  shopId       String         @map("shop_id") @db.Uuid
+  ticketId     String         @map("ticket_id") @db.Uuid
+  itemType     TicketItemType @map("item_type")
+  productId    String?        @map("product_id") @db.Uuid
+  description  String
+  qty          Decimal        @default(1) @db.Decimal(12, 2)
+  unitPrice    Decimal        @default(0) @map("unit_price") @db.Decimal(12, 2)
+  unitCost     Decimal        @default(0) @map("unit_cost") @db.Decimal(12, 2)
+  lineTotal    Decimal        @default(0) @map("line_total") @db.Decimal(12, 2)
+  warrantyDays Int            @default(0) @map("warranty_days")
+  createdById  String?        @map("created_by_id") @db.Uuid
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  shop      Shop     @relation(fields: [shopId], references: [id])
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  product   Product? @relation(fields: [productId], references: [id])
+  createdBy User?    @relation("TicketItemCreator", fields: [createdById], references: [id])
+
+  @@map("ticket_items")
+}
+
+model Payment {
+  id           String           @id @default(uuid()) @db.Uuid
+  shopId       String           @map("shop_id") @db.Uuid
+  ticketId     String           @map("ticket_id") @db.Uuid
+  customerId   String           @map("customer_id") @db.Uuid
+  entryType    PaymentEntryType @default(PAYMENT) @map("entry_type")
+  method       PaymentMethod
+  amount       Decimal          @db.Decimal(12, 2)
+  txid         String?
+  senderPhone  String?          @map("sender_phone")
+  note         String?
+  receivedById String           @map("received_by_id") @db.Uuid
+  receivedAt   DateTime         @default(now()) @map("received_at") @db.Timestamptz(6)
+  voidedAt     DateTime?        @map("voided_at") @db.Timestamptz(6)
+  voidedById   String?          @map("voided_by_id") @db.Uuid
+  voidReason   String?          @map("void_reason")
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  shop       Shop     @relation(fields: [shopId], references: [id])
+  ticket     Ticket   @relation(fields: [ticketId], references: [id])
+  customer   Customer @relation(fields: [customerId], references: [id])
+  receivedBy User     @relation("PaymentReceiver", fields: [receivedById], references: [id])
+  voidedBy   User?    @relation("PaymentVoider", fields: [voidedById], references: [id])
+
+  @@index([ticketId, receivedAt], map: "payments_ticket_idx")
+  @@map("payments")
+}
+
+model TicketAttachment {
+  id           String   @id @default(uuid()) @db.Uuid
+  ticketId     String   @map("ticket_id") @db.Uuid
+  fileKey      String   @map("file_key")
+  fileName     String   @map("file_name")
+  mimeType     String?  @map("mime_type")
+  sizeBytes    Int?     @map("size_bytes")
+  uploadedById String?  @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  ticket     Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  uploadedBy User?  @relation("AttachmentUploader", fields: [uploadedById], references: [id])
+
+  @@map("ticket_attachments")
+}
+
+model TicketComment {
+  id         String   @id @default(uuid()) @db.Uuid
+  ticketId   String   @map("ticket_id") @db.Uuid
+  authorId   String   @map("author_id") @db.Uuid
+  body       String
+  isInternal Boolean  @default(true) @map("is_internal")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User   @relation("CommentAuthor", fields: [authorId], references: [id])
+
+  @@map("ticket_comments")
+}
+
+model TicketStatusHistory {
+  id          String        @id @default(uuid()) @db.Uuid
+  ticketId    String        @map("ticket_id") @db.Uuid
+  fromStatus  TicketStatus? @map("from_status")
+  toStatus    TicketStatus  @map("to_status")
+  changedById String        @map("changed_by_id") @db.Uuid
+  note        String?
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  ticket    Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  changedBy User   @relation("StatusChanger", fields: [changedById], references: [id])
+
+  @@map("ticket_status_history")
+}
+
+model Expense {
+  id          String          @id @default(uuid()) @db.Uuid
+  shopId      String          @map("shop_id") @db.Uuid
+  category    ExpenseCategory
+  amount      Decimal         @db.Decimal(12, 2)
+  method      PaymentMethod   @default(CASH)
+  note        String?
+  spentAt     DateTime        @default(now()) @map("spent_at") @db.Timestamptz(6)
+  createdById String          @map("created_by_id") @db.Uuid
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  shop      Shop @relation(fields: [shopId], references: [id])
+  createdBy User @relation("ExpenseCreator", fields: [createdById], references: [id])
+
+  @@map("expenses")
+}
+
+model CashbookDay {
+  id            String    @id @default(uuid()) @db.Uuid
+  shopId        String    @map("shop_id") @db.Uuid
+  day           DateTime  @db.Date
+  openingCash   Decimal   @default(0) @map("opening_cash") @db.Decimal(12, 2)
+  closingCash   Decimal?  @map("closing_cash") @db.Decimal(12, 2)
+  expectedCash  Decimal?  @map("expected_cash") @db.Decimal(12, 2)
+  varianceNote  String?   @map("variance_note")
+  closedAt      DateTime? @map("closed_at") @db.Timestamptz(6)
+  closedById    String?   @map("closed_by_id") @db.Uuid
+
+  shop     Shop  @relation(fields: [shopId], references: [id])
+  closedBy User? @relation("CashbookCloser", fields: [closedById], references: [id])
+
+  @@unique([shopId, day])
+  @@map("cashbook_days")
+}
+
+model AuditEvent {
+  id          String   @id @default(uuid()) @db.Uuid
+  shopId      String   @map("shop_id") @db.Uuid
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  action      String
+  entityType  String   @map("entity_type")
+  entityId    String?  @map("entity_id") @db.Uuid
+  ticketId    String?  @map("ticket_id") @db.Uuid
+  customerId  String?  @map("customer_id") @db.Uuid
+  beforeJson  Json?    @map("before_json")
+  afterJson   Json?    @map("after_json")
+  summary     String?
+  ip          String?
+  userAgent   String?  @map("user_agent")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  shop  Shop  @relation(fields: [shopId], references: [id])
+  actor User? @relation("AuditActor", fields: [actorUserId], references: [id])
+
+  @@index([shopId, createdAt(sort: Desc)], map: "audit_shop_created_idx")
+  @@index([ticketId, createdAt(sort: Desc)], map: "audit_ticket_idx")
+  @@index([customerId, createdAt(sort: Desc)], map: "audit_customer_idx")
+  @@index([actorUserId, createdAt(sort: Desc)], map: "audit_actor_idx")
+  @@index([shopId, action], map: "audit_action_idx")
+  @@map("audit_events")
+}
+
+model TagDefinition {
+  id     String @id @default(uuid()) @db.Uuid
+  shopId String @map("shop_id") @db.Uuid
+  label  String
+  color  String
+
+  shop Shop @relation(fields: [shopId], references: [id])
+
+  @@unique([shopId, label])
+  @@map("tag_definitions")
+}
+
+model StatusLabel {
+  shopId      String       @map("shop_id") @db.Uuid
+  status      TicketStatus
+  displayName String       @map("display_name")
+
+  shop Shop @relation(fields: [shopId], references: [id])
+
+  @@id([shopId, status])
+  @@map("status_labels")
+}
