@@ -85,14 +85,14 @@ describe("parseEnv", () => {
 });
 
 describe("scaffold", () => {
-  it("keeps the Prisma schema to generator and datasource", () => {
+  it("keeps the Prisma generator and PostgreSQL datasource", () => {
     const schemaPath = path.join(root, "backend", "prisma", "schema.prisma");
     expect(fs.existsSync(schemaPath), schemaPath).toBe(true);
     const schema = fs.readFileSync(schemaPath, "utf8");
     expect(schema).toMatch(/generator\s+client/);
     expect(schema).toMatch(/datasource\s+db/);
     expect(schema).toMatch(/provider\s*=\s*"postgresql"/);
-    expect(schema).not.toMatch(/^\s*model\s+/m);
+    expect(schema).toMatch(/^\s*model\s+/m);
   });
 
   it("renders ServiceTicket and has no frontend app/api route", () => {
