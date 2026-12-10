@@ -55,3 +55,6 @@ next-env.d.ts
 # local workflow (not part of ST-001 owned product commit)
 .cursor/
 Docs/
+
+# nested ticket worktrees and run directories
+/.worktrees/
