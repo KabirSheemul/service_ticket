@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import Fastify, { type FastifyInstance } from "fastify";
 
-import { parseEnv } from "./lib/env.js";
+import { loadEnvFile, parseEnv } from "./lib/env.js";
 import { AppError } from "./lib/errors.js";
 import { log } from "./lib/log.js";
 
@@ -35,6 +35,7 @@ async function autoloadRoutes(app: FastifyInstance): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  loadEnvFile(path.resolve(__dirname, "../../.env"));
   const env = parseEnv();
   const app = Fastify({ logger: false });
 

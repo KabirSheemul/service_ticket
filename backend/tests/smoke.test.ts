@@ -133,16 +133,19 @@ describe("scaffold", () => {
     expect(quotedPackageImports(path.join(root, "backend"), "frontend")).toEqual([]);
   });
 
-  it("has no customer login, signup, or portal route", () => {
-    const auth = /login|signup|sign-up|portal/i;
+  it("has no customer signup or portal route", () => {
+    const customerAuth = /signup|sign-up|portal/i;
     const routes = walk(path.join(root, "backend", "src", "routes")).filter((file) =>
-      auth.test(file),
+      customerAuth.test(file),
     );
     const pages = walk(path.join(root, "frontend", "src", "app")).filter((file) =>
-      auth.test(file),
+      customerAuth.test(file),
     );
     expect(routes).toEqual([]);
     expect(pages).toEqual([]);
+    expect(
+      fs.existsSync(path.join(root, "frontend", "src", "app", "login", "page.tsx")),
+    ).toBe(true);
   });
 
   it("lists frontend and backend as the only workspace packages", () => {

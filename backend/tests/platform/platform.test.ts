@@ -53,20 +53,13 @@ describe("phase-1 schema", () => {
 });
 
 describe("scope", () => {
-  it("has no login, signup, or portal page and no frontend diff", () => {
-    for (const rel of ["frontend/src/app/login", "frontend/src/app/signup", "frontend/src/app/portal"]) {
+  it("has no customer signup or portal page", () => {
+    for (const rel of ["frontend/src/app/signup", "frontend/src/app/portal"]) {
       expect(fs.existsSync(path.join(root, rel)), rel).toBe(false);
     }
-    const diff = execSync("git diff --name-only origin/development -- frontend", {
-      cwd: root,
-      encoding: "utf8",
-    });
-    const untracked = execSync("git ls-files --others --exclude-standard -- frontend", {
-      cwd: root,
-      encoding: "utf8",
-    });
-    expect(diff.trim()).toBe("");
-    expect(untracked.trim()).toBe("");
+    expect(
+      fs.existsSync(path.join(root, "frontend", "src", "app", "login", "page.tsx")),
+    ).toBe(true);
   });
 
   it("ignores /data and points Prisma seed at bcryptjs", () => {

@@ -1,10 +1,11 @@
-export default function Home() {
-  return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-8">
-      <h1 className="text-3xl font-semibold tracking-tight">ServiceTicket</h1>
-      <p className="mt-2 text-muted-foreground text-sm">
-        Platform scaffold — business modules arrive in later tickets.
-      </p>
-    </main>
-  );
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+
+/** ServiceTicket home — redirects into the staff app or sign-in. */
+export default async function Home() {
+  const jar = await cookies();
+  if (jar.get("st_session")?.value) {
+    redirect("/dashboard");
+  }
+  redirect("/login");
 }
