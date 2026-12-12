@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-serviceticket}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-serviceticket}
+      POSTGRES_DB: ${POSTGRES_DB:-serviceticket}
+    volumes:
+      - serviceticket_pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      SESSION_SECRET: ${SESSION_SECRET}
+      SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD}
+    volumes:
+      - ../data:/app/data
+    depends_on:
+      - postgres
+    ports:
+      - "127.0.0.1:4000:4000"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        API_URL: ${API_URL:-http://backend:4000}
+    environment:
+      API_URL: ${API_URL:-http://backend:4000}
+    depends_on:
+      - backend
+    ports:
+      - "${PUBLIC_PORT:-3000}:3000"
+
+volumes:
+  serviceticket_pgdata:
