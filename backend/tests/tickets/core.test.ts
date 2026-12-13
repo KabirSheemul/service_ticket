@@ -46,6 +46,8 @@ type TicketBody = {
   softwareVersionNotes?: string | null;
   softwareOutcome?: string | null;
   softwareLegalAck?: boolean;
+  estimateDecision?: string | null;
+  estimateDecisionNote?: string | null;
   warrantyOfTicketId?: string | null;
   deliveryFrozen?: boolean;
   riskFlag?: string | null;
@@ -548,6 +550,28 @@ describe("ticket core", () => {
     expect(softwareBody.softwareOutcome).toBe("SUCCESS");
     expect(softwareBody.softwareLegalAck).toBe(true);
 
+    const decisionPatch = await app.inject({
+      method: "PATCH",
+      url: `/api/tickets/${softwareBody.id}`,
+      headers: asRole("own"),
+      payload: {
+        version: softwareBody.version,
+        estimateDecision: "APPROVED",
+        estimateDecisionNote: "Customer agreed by phone",
+      },
+    });
+    expect(decisionPatch.statusCode).toBe(200);
+    const decidedBody = decisionPatch.json() as TicketBody;
+    expect(decidedBody.estimateDecision).toBe("APPROVED");
+    expect(decidedBody.estimateDecisionNote).toBe("Customer agreed by phone");
+    expect(decidedBody.version).toBe(softwareBody.version + 1);
+    const decidedRow = await db.ticket.findUnique({
+      where: { id: softwareBody.id },
+    });
+    expect(decidedRow?.estimateDecision).toBe("APPROVED");
+    expect(decidedRow?.estimateDecisionNote).toBe("Customer agreed by phone");
+    expect(decidedRow?.estimateDecidedAt).not.toBeNull();
+
     const warranty = await postTicket("own", {
       ...hardware(`Warranty ${suffix}`, { imei1: IMEI_A }),
       warrantyOfTicketId: taggedBody.id,
@@ -595,19 +619,19 @@ describe("ticket core", () => {
       method: "PATCH",
       url: `/api/tickets/${softwareBody.id}`,
       headers: asRole("desk"),
-      payload: { version: softwareBody.version, riskFlag: "stolen" },
+      payload: { version: decidedBody.version, riskFlag: "stolen" },
     });
     expect(flagged.statusCode).toBe(403);
     expect((flagged.json() as ErrorBody).error.code).toBe("FORBIDDEN");
     const unflagged = await db.ticket.findUnique({ where: { id: softwareBody.id } });
     expect(unflagged?.riskFlag).toBeNull();
-    expect(unflagged?.version).toBe(softwareBody.version);
+    expect(unflagged?.version).toBe(decidedBody.version);
 
     const ownerFlag = await app.inject({
       method: "PATCH",
       url: `/api/tickets/${softwareBody.id}`,
       headers: asRole("own"),
-      payload: { version: softwareBody.version, riskFlag: "stolen" },
+      payload: { version: decidedBody.version, riskFlag: "stolen" },
     });
     expect(ownerFlag.statusCode).toBe(200);
     expect((ownerFlag.json() as TicketBody).riskFlag).toBe("stolen");

@@ -33,6 +33,8 @@ const softwareSubtypeSchema = z.enum([
   "OTHER",
 ]);
 
+const estimateDecisionSchema = z.enum(["APPROVED", "REJECTED"]);
+
 export const createTicketBodySchema = z.object({
   customerId: z.string().uuid(),
   ticketType: ticketTypeSchema,
@@ -73,6 +75,8 @@ export const updateTicketBodySchema = z.object({
   softwareVersionNotes: z.string().optional().nullable(),
   softwareOutcome: z.string().optional().nullable(),
   softwareLegalAck: z.boolean().optional(),
+  estimateDecision: estimateDecisionSchema.optional().nullable(),
+  estimateDecisionNote: z.string().optional().nullable(),
   deliveryFrozen: z.boolean().optional(),
   riskFlag: z.string().optional().nullable(),
   description: z.string().optional().nullable(),

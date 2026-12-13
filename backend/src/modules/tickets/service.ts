@@ -69,6 +69,8 @@ export type TicketDto = {
   softwareVersionNotes?: string | null;
   softwareOutcome?: string | null;
   softwareLegalAck?: boolean;
+  estimateDecision?: string | null;
+  estimateDecisionNote?: string | null;
   warrantyOfTicketId?: string | null;
   deliveryFrozen?: boolean;
   riskFlag?: string | null;
@@ -156,6 +158,8 @@ function toDto(
     softwareVersionNotes: ticket.softwareVersionNotes,
     softwareOutcome: ticket.softwareOutcome,
     softwareLegalAck: ticket.softwareLegalAck,
+    estimateDecision: ticket.estimateDecision,
+    estimateDecisionNote: ticket.estimateDecisionNote,
     warrantyOfTicketId: ticket.warrantyOfTicketId,
     deliveryFrozen: ticket.deliveryFrozen,
     riskFlag: ticket.riskFlag,
@@ -475,6 +479,15 @@ export async function updateTicket(
   if (input.softwareOutcome !== undefined) data.softwareOutcome = input.softwareOutcome;
   if (input.softwareLegalAck !== undefined) {
     data.softwareLegalAck = input.softwareLegalAck;
+  }
+  if (input.estimateDecision !== undefined) {
+    data.estimateDecision = input.estimateDecision;
+    if (input.estimateDecision !== null) {
+      data.estimateDecidedAt = new Date();
+    }
+  }
+  if (input.estimateDecisionNote !== undefined) {
+    data.estimateDecisionNote = input.estimateDecisionNote;
   }
 
   if (input.brandId !== undefined || input.modelId !== undefined) {
