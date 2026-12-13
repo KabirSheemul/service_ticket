@@ -231,7 +231,7 @@ export function PartsTab() {
                       </p>
                     </div>
                     {canIssue ? (
-                      <div className="flex flex-col gap-2 min-[390px]:flex-row min-[390px]:items-end">
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                         <div className="flex flex-1 flex-col gap-1">
                           <Label htmlFor={`return-qty-${item.id}`}>Return qty</Label>
                           <Input
@@ -249,7 +249,7 @@ export function PartsTab() {
                         <Button
                           type="button"
                           variant="secondary"
-                          className="w-full min-[390px]:w-auto"
+                          className="w-full sm:w-auto"
                           disabled={returningId === item.id}
                           onClick={() => void submitReturn(item.id)}
                         >
@@ -313,7 +313,7 @@ export function PartsTab() {
                     <p className="text-muted-foreground text-xs">No matching products.</p>
                   ) : null}
                 </div>
-                <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="flex flex-col gap-2">
                     <Label htmlFor="parts-issue-qty">Qty</Label>
                     <Input
@@ -342,7 +342,7 @@ export function PartsTab() {
                 ) : null}
                 <Button
                   type="submit"
-                  className="w-full min-[390px]:w-auto"
+                  className="w-full sm:w-auto"
                   disabled={issuing || !selectedProductId}
                 >
                   {issuing ? "Issuing…" : "Issue to ticket"}

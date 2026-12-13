@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/features/empty-state";
 import { api, type ApiErrorBody } from "@/lib/api";
 
 type ProductRow = {
@@ -69,11 +69,10 @@ export default function LowStockPage() {
       {loading ? (
         <p className="text-muted-foreground text-sm">Loading…</p>
       ) : empty ? (
-        <Card>
-          <CardContent className="py-8">
-            <p className="text-muted-foreground text-sm">Nothing is below threshold right now.</p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          title="No low stock"
+          description="Nothing is below threshold right now."
+        />
       ) : (
         <ul className="flex flex-col gap-2">
           {products.map((product) => (

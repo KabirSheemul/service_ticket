@@ -138,7 +138,7 @@ export default function BrandDetailPage() {
 
   if (!brand) {
     return (
-      <section className="mx-auto flex max-w-lg flex-col gap-4">
+      <section className="mx-auto flex min-w-0 w-full max-w-lg flex-col gap-4">
         <p className="text-destructive text-sm" role="alert">
           {error ?? "Brand not found."}
         </p>
@@ -150,7 +150,7 @@ export default function BrandDetailPage() {
   }
 
   return (
-    <section className="mx-auto flex max-w-lg flex-col gap-4">
+    <section className="mx-auto flex min-w-0 w-full max-w-lg flex-col gap-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">{brand.name}</h1>

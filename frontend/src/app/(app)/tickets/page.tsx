@@ -58,7 +58,7 @@ export default function TicketsPage() {
   }, [load]);
 
   return (
-    <section className="mx-auto flex max-w-4xl flex-col gap-4 px-1">
+    <section className="mx-auto flex min-w-0 max-w-4xl flex-col gap-4 px-1">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Tickets</h1>
@@ -92,7 +92,7 @@ export default function TicketsPage() {
             Refresh
           </Button>
         </CardHeader>
-        <CardContent>
+        <CardContent className="min-w-0 max-w-full">
           {loading ? (
             <p className="text-muted-foreground text-sm">Loading…</p>
           ) : error ? (

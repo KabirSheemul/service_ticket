@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/features/empty-state";
 import { api, type ApiErrorBody } from "@/lib/api";
 
 type StaffRole = "OWNER" | "MANAGER" | "FRONT_DESK" | "TECHNICIAN";
@@ -73,16 +73,15 @@ export default function StaffPage() {
       {loading ? (
         <p className="text-muted-foreground text-sm">Loading…</p>
       ) : empty ? (
-        <Card>
-          <CardContent className="flex flex-col items-start gap-3 py-8">
-            <p className="text-muted-foreground text-sm">
-              No staff listed yet. Create the first account.
-            </p>
+        <EmptyState
+          title="No staff"
+          description="No staff listed yet. Create the first account."
+          action={
             <Link href="/staff/new" className={buttonVariants({ size: "sm" })}>
               Create staff member
             </Link>
-          </CardContent>
-        </Card>
+          }
+        />
       ) : (
         <ul className="flex flex-col gap-2">
           {staff.map((member) => (

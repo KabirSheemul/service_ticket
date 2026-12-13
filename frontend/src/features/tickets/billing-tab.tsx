@@ -331,7 +331,7 @@ export function BillingTab() {
                     required
                   />
                 </div>
-                <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="flex flex-col gap-2">
                     <Label htmlFor="billing-qty">Qty</Label>
                     <Input
@@ -381,7 +381,7 @@ export function BillingTab() {
                 onSubmit={(event) => void submitDiscount(event)}
               >
                 <p className="text-sm font-medium">Discount</p>
-                <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="flex flex-col gap-2">
                     <Label htmlFor="billing-discount">Amount</Label>
                     <Input

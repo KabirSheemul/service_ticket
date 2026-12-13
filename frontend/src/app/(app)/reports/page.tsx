@@ -238,7 +238,7 @@ export default function ReportsPage() {
             Download CSV
           </Button>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="min-w-0 max-w-full overflow-x-auto">
           {loading ? (
             <p className="text-muted-foreground text-sm">Loading…</p>
           ) : (
@@ -290,7 +290,7 @@ export default function ReportsPage() {
             Download CSV
           </Button>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="min-w-0 max-w-full overflow-x-auto">
           {loading ? (
             <p className="text-muted-foreground text-sm">Loading…</p>
           ) : (
@@ -347,7 +347,7 @@ export default function ReportsPage() {
             Download CSV
           </Button>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="min-w-0 max-w-full overflow-x-auto">
           {loading ? (
             <p className="text-muted-foreground text-sm">Loading…</p>
           ) : (

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/features/empty-state";
 import { api, type ApiErrorBody } from "@/lib/api";
 
 type DueRow = {
@@ -65,11 +65,7 @@ export default function DuesPage() {
       {loading ? (
         <p className="text-muted-foreground text-sm">Loading dues…</p>
       ) : empty ? (
-        <Card>
-          <CardContent className="py-8">
-            <p className="text-muted-foreground text-sm">Nobody owes money.</p>
-          </CardContent>
-        </Card>
+        <EmptyState title="No dues" description="Nobody owes money." />
       ) : (
         <ul className="flex flex-col gap-2">
           {dues.map((row) => (

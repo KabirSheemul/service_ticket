@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/features/empty-state";
 import { api, type ApiErrorBody } from "@/lib/api";
 
 type ProductRow = {
@@ -101,20 +101,21 @@ export default function InventoryPage() {
       {loading ? (
         <p className="text-muted-foreground text-sm">Loading…</p>
       ) : empty ? (
-        <Card>
-          <CardContent className="flex flex-col items-start gap-3 py-8">
-            <p className="text-muted-foreground text-sm">
-              {query.trim()
-                ? "No products match this search."
-                : "No products yet. Add the first SKU to the catalog."}
-            </p>
-            {canWrite ? (
+        <EmptyState
+          title="No products"
+          description={
+            query.trim()
+              ? "No products match this search."
+              : "No products yet. Add the first SKU to the catalog."
+          }
+          action={
+            canWrite ? (
               <Link href="/inventory/new" className={buttonVariants({ size: "sm" })}>
                 Create product
               </Link>
-            ) : null}
-          </CardContent>
-        </Card>
+            ) : undefined
+          }
+        />
       ) : (
         <ul className="flex flex-col gap-2">
           {products.map((product) => (

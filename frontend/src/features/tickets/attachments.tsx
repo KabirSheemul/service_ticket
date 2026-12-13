@@ -83,7 +83,7 @@ export function Attachments() {
   }
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex min-w-0 max-w-full flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Label className="text-base">Device photos</Label>
         <div className="flex items-center gap-2">

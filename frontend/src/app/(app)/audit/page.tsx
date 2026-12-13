@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/features/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, type ApiErrorBody } from "@/lib/api";
@@ -255,13 +256,10 @@ export default function AuditPage() {
       {loading ? (
         <p className="text-muted-foreground text-sm">Loading…</p>
       ) : empty ? (
-        <Card>
-          <CardContent className="py-8">
-            <p className="text-muted-foreground text-sm">
-              No audit events for this filter.
-            </p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          title="No audit events"
+          description="No audit events for this filter."
+        />
       ) : (
         <ul className="flex flex-col gap-2">
           {events.map((event) => {
@@ -288,7 +286,7 @@ export default function AuditPage() {
                           {event.before !== null && event.before !== undefined ? (
                             <div className="space-y-1">
                               <p className="text-muted-foreground text-xs font-medium">Before</p>
-                              <pre className="bg-muted/50 overflow-x-auto rounded-md p-2 text-xs">
+                              <pre className="bg-muted/50 min-w-0 max-w-full overflow-x-auto rounded-md p-2 text-xs">
                                 {JSON.stringify(event.before, null, 2)}
                               </pre>
                             </div>
@@ -296,7 +294,7 @@ export default function AuditPage() {
                           {event.after !== null && event.after !== undefined ? (
                             <div className="space-y-1">
                               <p className="text-muted-foreground text-xs font-medium">After</p>
-                              <pre className="bg-muted/50 overflow-x-auto rounded-md p-2 text-xs">
+                              <pre className="bg-muted/50 min-w-0 max-w-full overflow-x-auto rounded-md p-2 text-xs">
                                 {JSON.stringify(event.after, null, 2)}
                               </pre>
                             </div>

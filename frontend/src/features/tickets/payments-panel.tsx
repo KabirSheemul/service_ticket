@@ -292,7 +292,7 @@ export function PaymentsPanel() {
   const needsTxid = method === "BKASH" || method === "NAGAD" || method === "ROCKET" || method === "BANK";
 
   return (
-    <section className="space-y-4 border-t pt-4">
+    <section className="min-w-0 max-w-full space-y-4 border-t pt-4">
       <header className="space-y-1">
         <h3 className="text-sm font-medium">Payments</h3>
         {snapshot ? (
