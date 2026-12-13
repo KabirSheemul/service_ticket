@@ -118,6 +118,7 @@ function auditTicketSnapshot(ticket: Ticket): Prisma.InputJsonObject {
     ticketNo: ticket.ticketNo,
     status: ticket.status,
     title: ticket.title,
+    priority: ticket.priority,
     assignedToId: ticket.assignedToId,
     version: ticket.version,
     deliveryFrozen: ticket.deliveryFrozen,
@@ -450,6 +451,7 @@ export async function updateTicket(
   const data: Prisma.TicketUncheckedUpdateManyInput = {};
 
   if (input.title !== undefined) data.title = input.title;
+  if (input.priority !== undefined) data.priority = input.priority;
 
   if (input.assignedToId !== undefined) {
     if (input.assignedToId) await assertAssignee(shopId, input.assignedToId);
