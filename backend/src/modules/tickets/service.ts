@@ -48,7 +48,6 @@ export type TicketDto = {
   status: TicketStatus;
   title: string;
   priority: TicketPriority;
-  modelName: string | null;
   version: number;
   customerName: string;
   phonePrimary: string | null;
@@ -117,6 +116,7 @@ function auditTicketSnapshot(ticket: Ticket): Prisma.InputJsonObject {
     ticketNo: ticket.ticketNo,
     status: ticket.status,
     title: ticket.title,
+    priority: ticket.priority,
     assignedToId: ticket.assignedToId,
     version: ticket.version,
     deliveryFrozen: ticket.deliveryFrozen,
@@ -137,7 +137,6 @@ function toDto(
     status: ticket.status,
     title: ticket.title,
     priority: ticket.priority,
-    modelName: ticket.modelName,
     version: ticket.version,
     customerName: ticket.customer.name,
     phonePrimary: ticket.customer.phonePrimary,
@@ -448,6 +447,7 @@ export async function updateTicket(
   const data: Prisma.TicketUncheckedUpdateManyInput = {};
 
   if (input.title !== undefined) data.title = input.title;
+  if (input.priority !== undefined) data.priority = input.priority;
 
   if (input.assignedToId !== undefined) {
     if (input.assignedToId) await assertAssignee(shopId, input.assignedToId);

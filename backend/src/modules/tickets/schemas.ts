@@ -22,6 +22,8 @@ const ticketStatusSchema = z.enum([
   "UNCLAIMED",
 ]);
 
+const ticketPrioritySchema = z.enum(["LOW", "NORMAL", "HIGH", "RUSH"]);
+
 const softwareSubtypeSchema = z.enum([
   "BOOT",
   "FLASH",
@@ -55,6 +57,7 @@ export const createTicketBodySchema = z.object({
 
 export const updateTicketBodySchema = z.object({
   version: z.number().int().positive(),
+  priority: ticketPrioritySchema.optional(),
   title: z.string().min(1).optional(),
   brandId: z.string().uuid().optional().nullable(),
   modelId: z.string().uuid().optional().nullable(),
