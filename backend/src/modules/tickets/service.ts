@@ -1,6 +1,7 @@
 import type {
   Prisma,
   Ticket,
+  TicketPriority,
   TicketStatus,
   TicketType,
 } from "@prisma/client";
@@ -46,6 +47,8 @@ export type TicketDto = {
   ticketType: TicketType;
   status: TicketStatus;
   title: string;
+  priority: TicketPriority;
+  modelName: string | null;
   version: number;
   customerName: string;
   assignedToId: string | null;
@@ -126,6 +129,8 @@ function toDto(
     ticketType: ticket.ticketType,
     status: ticket.status,
     title: ticket.title,
+    priority: ticket.priority,
+    modelName: ticket.modelName,
     version: ticket.version,
     customerName: ticket.customer.name,
     assignedToId: ticket.assignedToId,
