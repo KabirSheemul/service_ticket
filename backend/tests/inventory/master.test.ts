@@ -165,7 +165,7 @@ describe("inventory master", () => {
     expect(navSource).toContain('label: "Inventory"');
     expect(navSource).toContain('permission: "product.read"');
     const issuePath = path.resolve(here, "../../src/modules/inventory/issue.ts");
-    expect(fs.existsSync(issuePath)).toBe(false);
+    expect(fs.existsSync(issuePath)).toBe(true);
   });
 
   it("returns an empty catalog before any product exists", async () => {
