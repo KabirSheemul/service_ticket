@@ -51,6 +51,11 @@ export type TicketDto = {
   modelName: string | null;
   version: number;
   customerName: string;
+  phonePrimary: string | null;
+  phoneAlt: string | null;
+  brandName: string | null;
+  modelName: string | null;
+  tags: string[];
   assignedToId: string | null;
   assigneeName: string | null;
   promisedAt: string | null;
@@ -73,11 +78,13 @@ export type TicketDto = {
 type TicketWithRelations = Ticket & {
   customer: { name: string; phonePrimary: string | null; phoneAlt: string | null };
   assignedTo: { fullName: string } | null;
+  tags: { tag: string }[];
 };
 
 const ticketRowInclude = {
   customer: { select: { name: true, phonePrimary: true, phoneAlt: true } },
   assignedTo: { select: { fullName: true } },
+  tags: { select: { tag: true } },
 } as const;
 
 function requiresDevice(type: TicketType): boolean {
@@ -133,6 +140,11 @@ function toDto(
     modelName: ticket.modelName,
     version: ticket.version,
     customerName: ticket.customer.name,
+    phonePrimary: ticket.customer.phonePrimary,
+    phoneAlt: ticket.customer.phoneAlt,
+    brandName: ticket.brandName,
+    modelName: ticket.modelName,
+    tags: ticket.tags.map((row) => row.tag),
     assignedToId: ticket.assignedToId,
     assigneeName: ticket.assignedTo?.fullName ?? null,
     promisedAt: ticket.promisedAt?.toISOString() ?? null,
@@ -361,10 +373,7 @@ export async function createTicket(
         softwareOutcome: input.softwareOutcome ?? null,
         softwareLegalAck: input.softwareLegalAck ?? false,
       },
-      include: {
-        customer: { select: { name: true, phonePrimary: true, phoneAlt: true } },
-        assignedTo: { select: { fullName: true } },
-      },
+      include: ticketRowInclude,
     });
 
     await writeAudit(tx, {
@@ -649,6 +658,7 @@ export async function listTickets(
     include: {
       customer: { select: { name: true, phonePrimary: true, phoneAlt: true } },
       assignedTo: { select: { fullName: true } },
+      tags: { select: { tag: true } },
     },
   });
 
