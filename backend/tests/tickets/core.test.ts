@@ -28,6 +28,8 @@ type TicketBody = {
   ticketType: string;
   status: string;
   title: string;
+  priority: string;
+  modelName: string | null;
   version: number;
   customerName: string;
   assignedToId: string | null;
@@ -454,6 +456,23 @@ describe("ticket core", () => {
     expect(byNumber.statusCode).toBe(200);
     const numberRows = (byNumber.json() as { tickets: TicketBody[] }).tickets;
     expect(numberRows.map((row) => row.id)).toEqual([taggedBody.id]);
+    expect(numberRows[0]?.priority).toBe("NORMAL");
+    expect(numberRows[0]?.modelName).toBe(`Model ${suffix}`);
+    expect(numberRows[0]?.title).toBe(`Tagged ${suffix}`);
+
+    await db.ticket.update({
+      where: { id: taggedBody.id },
+      data: { priority: "RUSH" },
+    });
+    const rushList = await app.inject({
+      method: "GET",
+      url: `/api/tickets?q=${encodeURIComponent(taggedBody.ticketNo)}`,
+      headers: asRole("desk"),
+    });
+    expect(rushList.statusCode).toBe(200);
+    const rushRows = (rushList.json() as { tickets: TicketBody[] }).tickets;
+    expect(rushRows[0]?.priority).toBe("RUSH");
+    expect(rushRows[0]?.modelName || rushRows[0]?.title).toBe(`Model ${suffix}`);
 
     const byPhone = await app.inject({
       method: "GET",
