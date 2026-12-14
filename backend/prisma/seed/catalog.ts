@@ -1,5 +1,7 @@
 import { Prisma, PrismaClient, ProductCategory } from "@prisma/client";
 
+import { seedMvpStaff } from "./mvp-staff";
+
 const SHOP_NAME = "Al-Amin Mobile Service";
 
 const BRANDS = [
@@ -151,6 +153,8 @@ export async function seedCatalog(existing?: DbClient): Promise<void> {
         },
       });
     }
+
+    await seedMvpStaff(db, shop.id);
   } finally {
     if (owned) {
       await owned.$disconnect();
