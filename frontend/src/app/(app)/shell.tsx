@@ -82,7 +82,7 @@ export function Shell({ navItems, children }: ShellProps) {
               {session.user.fullName}
             </p>
           </div>
-          <nav className="flex flex-wrap items-center gap-1">
+          <nav className="flex w-full flex-wrap items-center gap-1 sm:w-auto">
             {visibleNav.map((item) => (
               <Link
                 key={item.href}
@@ -96,7 +96,7 @@ export function Shell({ navItems, children }: ShellProps) {
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
             <Link
               href="/account/password"
               className={buttonVariants({ variant: "ghost", size: "sm" })}
@@ -109,7 +109,9 @@ export function Shell({ navItems, children }: ShellProps) {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+      <main className="mx-auto min-w-0 w-full max-w-6xl flex-1 px-4 py-6">
+        {children}
+      </main>
     </div>
   );
 }

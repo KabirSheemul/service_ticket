@@ -179,7 +179,7 @@ export function ListView() {
     filters.tag !== "";
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 max-w-full flex-col gap-4">
       <form
         className="flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-end"
         onSubmit={onSearchSubmit}
@@ -204,7 +204,7 @@ export function ListView() {
           <Label htmlFor="filter-type">Type</Label>
           <select
             id="filter-type"
-            className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+            className="border-input bg-background h-9 w-full min-w-0 rounded-md border px-3 text-base md:text-sm"
             value={filters.ticketType}
             onChange={(event) =>
               setFilters((current) => ({ ...current, ticketType: event.target.value }))
@@ -222,7 +222,7 @@ export function ListView() {
           <Label htmlFor="filter-technician">Technician</Label>
           <select
             id="filter-technician"
-            className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+            className="border-input bg-background h-9 w-full min-w-0 rounded-md border px-3 text-base md:text-sm"
             value={filters.assignedToId}
             onChange={(event) =>
               setFilters((current) => ({ ...current, assignedToId: event.target.value }))
@@ -240,7 +240,7 @@ export function ListView() {
           <Label htmlFor="filter-tag">Tag</Label>
           <select
             id="filter-tag"
-            className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+            className="border-input bg-background h-9 w-full min-w-0 rounded-md border px-3 text-base md:text-sm"
             value={filters.tag}
             onChange={(event) =>
               setFilters((current) => ({ ...current, tag: event.target.value }))
@@ -258,7 +258,7 @@ export function ListView() {
           <Label htmlFor="filter-status">Status</Label>
           <select
             id="filter-status"
-            className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+            className="border-input bg-background h-9 w-full min-w-0 rounded-md border px-3 text-base md:text-sm"
             value={filters.status}
             onChange={(event) =>
               setFilters((current) => ({ ...current, status: event.target.value }))
@@ -290,7 +290,7 @@ export function ListView() {
         <p className="text-muted-foreground text-sm">No tickets match these filters.</p>
       ) : (
         <>
-          <div className="hidden md:block">
+          <div className="hidden min-w-0 max-w-full md:block">
             <Table>
               <TableHeader>
                 <TableRow>

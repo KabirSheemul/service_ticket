@@ -112,9 +112,9 @@ export default function TicketDetailPage() {
     : "—";
 
   return (
-    <section className="mx-auto flex max-w-lg flex-col gap-4 px-1">
-      <div className="flex items-start justify-between gap-2">
-        <div>
+    <section className="mx-auto flex min-w-0 max-w-lg flex-col gap-4 px-1">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight">{ticket.ticketNo}</h1>
           <p className="text-muted-foreground text-sm">
             Claim {ticket.claimCode} · {ticket.status}

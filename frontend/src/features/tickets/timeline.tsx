@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/features/empty-state";
 import { api, type ApiErrorBody } from "@/lib/api";
 
 type TimelineEvent = {
@@ -36,7 +37,7 @@ function payloadBlock(label: string, value: unknown) {
   return (
     <div className="space-y-1">
       <p className="text-muted-foreground text-xs font-medium">{label}</p>
-      <pre className="bg-muted/50 mt-1 overflow-x-auto rounded-md p-2 text-xs">
+      <pre className="bg-muted/50 mt-1 min-w-0 max-w-full overflow-x-auto rounded-md p-2 text-xs">
         {JSON.stringify(value, null, 2)}
       </pre>
     </div>
@@ -79,7 +80,7 @@ export function Timeline() {
   const empty = !loading && events.length === 0;
 
   return (
-    <section className="flex flex-col gap-3" aria-label="Ticket timeline">
+    <section className="flex min-w-0 max-w-full flex-col gap-3" aria-label="Ticket timeline">
       <h2 className="text-lg font-semibold">Timeline</h2>
 
       {error ? (
@@ -91,13 +92,10 @@ export function Timeline() {
       {loading ? (
         <p className="text-muted-foreground text-sm">Loading…</p>
       ) : empty ? (
-        <Card>
-          <CardContent className="py-6">
-            <p className="text-muted-foreground text-sm">
-              No events on this ticket yet.
-            </p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          title="No timeline events"
+          description="No events on this ticket yet."
+        />
       ) : (
         <ul className="flex flex-col gap-2">
           {events.map((event) => {

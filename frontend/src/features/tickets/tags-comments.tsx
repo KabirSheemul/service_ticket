@@ -172,7 +172,7 @@ export function TagsComments() {
   }
 
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex min-w-0 max-w-full flex-col gap-6">
       <div className="flex flex-col gap-3">
         <Label className="text-base">Priority</Label>
         {ticket ? (
@@ -183,7 +183,7 @@ export function TagsComments() {
             }}
             disabled={prioritySaving}
           >
-            <SelectTrigger className="w-full max-w-xs">
+            <SelectTrigger className="w-full sm:max-w-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

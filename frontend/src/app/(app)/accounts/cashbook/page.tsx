@@ -78,7 +78,7 @@ export default function CashbookPage() {
     ) ?? [];
 
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
+    <div className="flex min-w-0 w-full max-w-2xl flex-col gap-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="flex flex-1 flex-col gap-1">
           <Label htmlFor="cashbook-date">Date</Label>

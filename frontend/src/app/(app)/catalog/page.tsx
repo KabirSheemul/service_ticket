@@ -5,8 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/features/empty-state";
 import { api, type ApiErrorBody } from "@/lib/api";
 
 type BrandRow = {
@@ -77,7 +77,7 @@ export default function CatalogPage() {
   const emptyBrands = !brandsLoading && brands.length === 0;
 
   return (
-    <section className="mx-auto flex max-w-lg flex-col gap-6">
+    <section className="mx-auto flex min-w-0 w-full max-w-lg flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">Catalog</h1>
@@ -133,16 +133,15 @@ export default function CatalogPage() {
         {brandsLoading ? (
           <p className="text-muted-foreground text-sm">Loading…</p>
         ) : emptyBrands ? (
-          <Card>
-            <CardContent className="flex flex-col items-start gap-3 py-8">
-              <p className="text-muted-foreground text-sm">
-                No brands yet. Add the first brand for your shop.
-              </p>
+          <EmptyState
+            title="No brands"
+            description="No brands yet. Add the first brand for your shop."
+            action={
               <Link href="/catalog/new" className={buttonVariants({ size: "sm" })}>
                 Add brand
               </Link>
-            </CardContent>
-          </Card>
+            }
+          />
         ) : (
           <ul className="flex flex-col gap-2">
             {brands.map((brand) => (

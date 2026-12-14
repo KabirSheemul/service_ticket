@@ -56,7 +56,7 @@ type MetricCardProps = {
 
 function MetricCard({ href, label, value }: MetricCardProps) {
   return (
-    <Link href={href} className="min-w-[10.5rem] flex-1">
+    <Link href={href} className="w-full min-w-0 flex-1 sm:min-w-[10.5rem] sm:w-auto">
       <Card className="h-full transition-colors hover:bg-muted/40">
         <CardHeader className="pb-1">
           <CardTitle className="text-sm font-medium text-muted-foreground">

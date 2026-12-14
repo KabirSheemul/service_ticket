@@ -59,6 +59,7 @@
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 4px;
+  min-width: 0;
 }
 
 .print-label {
@@ -72,6 +73,7 @@
   text-align: right;
   max-width: 55%;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .print-footer-bn,
@@ -102,6 +104,7 @@
   justify-content: space-between;
   gap: 6px;
   margin-bottom: 3px;
+  min-width: 0;
 }
 
 .print-item-desc {

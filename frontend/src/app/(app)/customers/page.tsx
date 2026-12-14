@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/features/empty-state";
 import { api, type ApiErrorBody } from "@/lib/api";
 
 type CustomerRow = {
@@ -80,18 +80,19 @@ export default function CustomersPage() {
         {loading ? (
           <p className="text-muted-foreground text-sm">Loading…</p>
         ) : empty ? (
-          <Card>
-            <CardContent className="flex flex-col items-start gap-3 py-8">
-              <p className="text-muted-foreground text-sm">
-                {query.trim()
-                  ? "No customers match this search."
-                  : "No customers yet. Create the first one."}
-              </p>
+          <EmptyState
+            title="No customers"
+            description={
+              query.trim()
+                ? "No customers match this search."
+                : "No customers yet. Create the first one."
+            }
+            action={
               <Link href="/customers/new" className={buttonVariants({ size: "sm" })}>
                 Create customer
               </Link>
-            </CardContent>
-          </Card>
+            }
+          />
         ) : (
           <ul className="flex flex-col gap-2">
             {customers.map((customer) => (

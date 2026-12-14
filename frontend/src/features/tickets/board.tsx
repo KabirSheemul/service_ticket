@@ -236,7 +236,7 @@ export function BoardView() {
   const columns = groupByStatus(tickets);
 
   return (
-    <div className="-mx-1 overflow-x-auto pb-2">
+    <div className="-mx-1 max-w-full overflow-x-auto pb-2">
       <div className="flex min-w-max gap-3 px-1">
         {columns.map((column) => (
           <section

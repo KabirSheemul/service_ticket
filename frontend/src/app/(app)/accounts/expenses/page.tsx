@@ -104,7 +104,7 @@ export default function ExpensesPage() {
   }
 
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
+    <div className="flex min-w-0 w-full max-w-2xl flex-col gap-4">
       <div className="flex flex-col gap-1">
         <Label htmlFor="expenses-date">Date</Label>
         <Input
@@ -127,7 +127,7 @@ export default function ExpensesPage() {
                   <Label htmlFor="expense-category">Category</Label>
                   <select
                     id="expense-category"
-                    className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                    className="border-input bg-background h-9 w-full min-w-0 rounded-md border px-3 text-base md:text-sm"
                     value={category}
                     onChange={(event) =>
                       setCategory(event.target.value as (typeof CATEGORIES)[number])
@@ -144,7 +144,7 @@ export default function ExpensesPage() {
                   <Label htmlFor="expense-method">Method</Label>
                   <select
                     id="expense-method"
-                    className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                    className="border-input bg-background h-9 w-full min-w-0 rounded-md border px-3 text-base md:text-sm"
                     value={method}
                     onChange={(event) =>
                       setMethod(event.target.value as (typeof METHODS)[number])
