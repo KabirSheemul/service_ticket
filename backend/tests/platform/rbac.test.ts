@@ -43,6 +43,7 @@ const FRONT_DESK = [
   "ticket.billing.edit_open",
   "payment.collect",
   "product.read",
+  "stock.issue",
   "dashboard.view",
 ] as const satisfies readonly Permission[];
 
